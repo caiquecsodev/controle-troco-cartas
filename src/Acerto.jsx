@@ -1,4 +1,5 @@
 import { calcularAcerto } from './domain/acerto.js';
+import { rotuloDaNota } from './rotulos.js';
 
 export default function Acerto({ mesa, nomeDe, onVoltar }) {
   const { notas, transferencias } = calcularAcerto(mesa);
@@ -12,7 +13,8 @@ export default function Acerto({ mesa, nomeDe, onVoltar }) {
         {notas.map((n) => (
           <li key={n.notaId}>
             <span>
-              {nomeDe(n.jogadorId)} pega a nota #{n.notaId} (R$ {n.valor})
+              {nomeDe(n.jogadorId)} pega a{' '}
+              {rotuloDaNota(mesa.notas.find((m) => m.id === n.notaId), mesa.notas, nomeDe)}
             </span>
           </li>
         ))}

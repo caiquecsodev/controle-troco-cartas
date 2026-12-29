@@ -57,3 +57,25 @@ main > button { width: 100%; margin-top: 0.5rem; }
 .notas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; width: 100%; }
 
 main > .perigo { margin-top: 1.5rem; color: #b91c1c; border-color: #b91c1c; }
+
+.saldos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0; }
+
+.saldos li { flex-direction: column; gap: 0; border: 2px solid #d4d4d8; border-radius: 0.5rem; background: #fff; }
+
+.saldos strong { font-size: 1.75rem; white-space: nowrap; }
+
+.saldos .ganha { border-color: #15803d; color: #166534; }
+
+.saldos .perde { border-style: dashed; border-color: #b91c1c; color: #991b1b; }
+
+.vencedores { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+
+.vencedores button { min-height: 3.25rem; overflow-wrap: anywhere; }
+
+.linha-jogador { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+
+summary { min-height: 2.75rem; line-height: 2.75rem; cursor: pointer; }
+
+section > button { width: 100%; }
+
+details .opcoes { margin-top: 0.5rem; }

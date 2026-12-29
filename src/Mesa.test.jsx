@@ -10,75 +10,68 @@ const jogadores = [
   { id: 2, nome: 'Bia' },
 ];
 const linha = (nome) => within(screen.getByRole('listitem', { name: nome }));
-const clicar = (quem, botao) =>
+const tocar = (name) => fireEvent.click(screen.getByRole('button', { name }));
+const por = (quem, valor) =>
+  fireEvent.click(linha(`Nota para ${quem}`).getByRole('button', { name: `Nota de ${valor}` }));
+const trocar = (quem, botao) =>
   fireEvent.click(linha(`Aposta de ${quem}`).getByRole('button', { name: botao }));
-
-test('registra apostas com nota e mostra valor, crédito e pote', () => {
+const pote = (v) => screen.getByRole('heading', { name: new RegExp(`pote R\\$ ${v}$`) });
+const primeiraRodada = () => {
   render(<Mesa jogadores={jogadores} />);
-  clicar('Ana', 'Nota de 20');
-  clicar('Bia', 'Nota de 2');
+  por('Ana', 20);
+  por('Bia', 2);
+  tocar('Bia venceu');
+};
 
-  expect(screen.getByText('Pote: R$ 4')).toBeTruthy();
-  expect(linha('Aposta de Ana').queryByRole('button')).toBeNull();
-  expect(linha('Nota #1').getByText('#1: R$ 20 (de Ana)')).toBeTruthy();
-  expect(linha('Nota #1').getByText('Ana: R$ 18 de crédito')).toBeTruthy();
-  expect(linha('Nota #2').getByText('Sem crédito sobrando')).toBeTruthy();
+test('só oferece vencedor quando todos têm nota ou estão fora', () => {
+  render(<Mesa jogadores={jogadores} />);
+  por('Ana', 20);
+  expect(screen.queryByRole('button', { name: 'Ana venceu' })).toBeNull();
+  por('Bia', 2);
+  expect(pote(4)).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Ana venceu' })).toBeTruthy();
 });
 
-test('permite apostar com o crédito de uma nota já na mesa', () => {
-  const mesaInicial = {
-    jogadores: [1, 2],
-    notas: [{ id: 1, valor: 10, donoId: 1, creditos: { 1: 8, 2: 2 } }],
-    apostas: [],
-    proximaNotaId: 2,
-    saldos: { 1: 0, 2: 0 },
-    rodadas: [],
-  };
-  render(<Mesa jogadores={jogadores} mesaInicial={mesaInicial} />);
-  clicar('Bia', 'Crédito na nota #1 (R$ 2)');
+test('mostra saldos e dívidas, e na rodada seguinte só pede nota a quem não tem', () => {
+  primeiraRodada();
 
-  expect(linha('Nota #1').getByText('Ana: R$ 8 de crédito')).toBeTruthy();
-  expect(linha('Nota #1').queryByText(/Bia: R\$/)).toBeNull();
-  expect(linha('Nota #1').getByText('No pote: R$ 2 (Bia)')).toBeTruthy();
-});
-
-test('fecha a rodada, atualiza saldos e devolve a nota toda do vencedor', () => {
-  render(<Mesa jogadores={jogadores} />);
-  clicar('Ana', 'Nota de 20');
-  clicar('Bia', 'Nota de 2');
-  fireEvent.click(screen.getByRole('button', { name: 'Ana venceu' }));
-
-  expect(linha('Saldo de Ana').getByText('+R$ 2')).toBeTruthy();
-  expect(linha('Saldo de Bia').getByText('−R$ 2')).toBeTruthy();
-  expect(screen.getByText('Pote: R$ 0')).toBeTruthy();
-  expect(screen.getByText('Nenhuma nota ainda.')).toBeTruthy();
-});
-
-test('lista a rodada, desfaz e anula as apostas', () => {
-  render(<Mesa jogadores={jogadores} />);
-  clicar('Ana', 'Nota de 20');
-  clicar('Bia', 'Nota de 2');
-  fireEvent.click(screen.getByRole('button', { name: 'Ana venceu' }));
-  expect(linha('Rodada 1').getByText('Rodada 1: Ana venceu R$ 4')).toBeTruthy();
-
-  fireEvent.click(screen.getByRole('button', { name: 'Desfazer última rodada' }));
-  expect(screen.getByText('Pote: R$ 4')).toBeTruthy();
+  expect(linha('Saldo de Ana').getByText('▼ −R$ 2')).toBeTruthy();
+  expect(linha('Saldo de Bia').getByText('▲ +R$ 2')).toBeTruthy();
+  expect(screen.getByText(/Ana deve R\$ 2 a Bia/).textContent).toBe('Ana deve R$ 2 a Bia (nota de 20)');
+  expect(screen.queryByRole('listitem', { name: 'Nota para Ana' })).toBeNull();
+  // Bia usa o crédito de R$ 2 na nota de Ana: ninguém precisa escolher nada.
+  expect(pote(4)).toBeTruthy();
+  tocar('Ana venceu');
+  expect(screen.getByText('Ninguém deve nada.')).toBeTruthy();
   expect(linha('Saldo de Ana').getByText('R$ 0')).toBeTruthy();
-
-  fireEvent.click(screen.getByRole('button', { name: 'Anular apostas da rodada' }));
-  expect(screen.getByText('Pote: R$ 0')).toBeTruthy();
-  expect(screen.getByText('Nenhuma nota ainda.')).toBeTruthy();
 });
 
-test('encerra a mesa mostrando quem pega cada nota e quem paga', () => {
-  render(<Mesa jogadores={jogadores} />);
-  clicar('Ana', 'Nota de 20');
-  clicar('Bia', 'Nota de 2');
-  fireEvent.click(screen.getByRole('button', { name: 'Bia venceu' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Encerrar mesa' }));
+test('troca a nota e tira alguém da rodada', () => {
+  primeiraRodada();
+  trocar('Bia', 'Nota de 10');
+  expect(linha('Aposta de Bia').getByText(/põe a nota de 10 de Bia/)).toBeTruthy();
+  expect(screen.getByText(/Ana deve R\$ 2 a Bia/)).toBeTruthy();
 
-  expect(screen.getByText('Ana pega a nota #1 (R$ 20)')).toBeTruthy();
+  trocar('Bia', 'Usar nota de 20 de Ana (R$ 2)');
+  expect(screen.queryByRole('listitem', { name: 'nota de 10 de Bia' })).toBeNull();
+
+  trocar('Bia', 'Tirar da rodada');
+  expect(linha('Aposta de Bia').getByText(/fora desta rodada/)).toBeTruthy();
+  expect(screen.getByText('A rodada precisa de pelo menos 2 jogadores.')).toBeTruthy();
+  tocar('Limpar rodada');
+  expect(pote(4)).toBeTruthy();
+});
+
+test('desfaz a rodada e encerra a mesa', () => {
+  primeiraRodada();
+  tocar('Ana venceu');
+  tocar('Desfazer última rodada');
+  expect(linha('Saldo de Bia').getByText('▲ +R$ 2')).toBeTruthy();
+  expect(screen.getByText(/Ana deve R\$ 2 a Bia/)).toBeTruthy();
+
+  tocar('Encerrar mesa');
+  expect(screen.getByText('Ana pega a nota de 20 de Ana')).toBeTruthy();
   expect(screen.getByText('Ana paga R$ 2 a Bia')).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Voltar ao jogo' }));
+  tocar('Voltar ao jogo');
   expect(screen.getByRole('button', { name: 'Encerrar mesa' })).toBeTruthy();
 });

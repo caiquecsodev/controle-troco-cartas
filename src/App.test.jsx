@@ -54,8 +54,8 @@ test('mantém jogadores, mesa e apostas depois de recarregar', () => {
 
   cleanup();
   render(<App />);
-  expect(screen.getByText('Pote: R$ 2')).toBeTruthy();
-  expect(screen.getByText('#1: R$ 20 (de Ana)')).toBeTruthy();
+  expect(screen.getByRole('heading', { name: /pote R\$ 2/ })).toBeTruthy();
+  expect(screen.getByRole('listitem', { name: 'nota de 20 de Ana' })).toBeTruthy();
 });
 
 test('só apaga a mesa em uso depois de confirmar', () => {
@@ -68,7 +68,7 @@ test('só apaga a mesa em uso depois de confirmar', () => {
 
   window.confirm = () => false;
   voltar();
-  expect(screen.getByText('Pote: R$ 2')).toBeTruthy();
+  expect(screen.getByRole('heading', { name: /pote R\$ 2/ })).toBeTruthy();
   window.confirm = () => true;
   voltar();
   expect(iniciar().disabled).toBe(false);
