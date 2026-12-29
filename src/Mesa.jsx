@@ -1,0 +1,90 @@
+import { useState } from 'react';
+import { VALOR_APOSTA, VALORES_NOTA } from './domain/constantes.js';
+import {
+  apostarComCredito,
+  apostarComNota,
+  creditoDe,
+  criarMesa,
+  notasParaApostar,
+  valorDoPote,
+} from './domain/mesa.js';
+
+export default function Mesa({ jogadores, mesaInicial, onVoltar }) {
+  const [mesa, setMesa] = useState(() => mesaInicial ?? criarMesa(jogadores.map((j) => j.id)));
+  const nomeDe = (id) => jogadores.find((j) => j.id === id).nome;
+
+  return (
+    <main>
+      <h1>Mesa</h1>
+      <p>Pote: R$ {valorDoPote(mesa)}</p>
+
+      <h2>Apostas de R$ {VALOR_APOSTA}</h2>
+      <ul>
+        {jogadores.map(({ id, nome }) => {
+          const aposta = mesa.apostas.find((a) => a.jogadorId === id);
+          return (
+            <li key={id} className="aposta" aria-label={`Aposta de ${nome}`}>
+              <strong>{nome}</strong>
+              {aposta ? (
+                <span>apostou pela nota #{aposta.notaId}</span>
+              ) : (
+                <div className="opcoes">
+                  {VALORES_NOTA.map((valor) => (
+                    <button
+                      key={valor}
+                      type="button"
+                      onClick={() => setMesa(apostarComNota(mesa, id, valor))}
+                    >
+                      Nota de {valor}
+                    </button>
+                  ))}
+                  {notasParaApostar(mesa, id).map((nota) => (
+                    <button
+                      key={`credito-${nota.id}`}
+                      type="button"
+                      onClick={() => setMesa(apostarComCredito(mesa, id, nota.id))}
+                    >
+                      Crédito na nota #{nota.id} (R$ {creditoDe(nota, id)})
+                    </button>
+                  ))}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      <h2>Notas na mesa</h2>
+      {mesa.notas.length === 0 && <p>Nenhuma nota ainda.</p>}
+      <ul>
+        {mesa.notas.map((nota) => {
+          const noPote = mesa.apostas.filter((a) => a.notaId === nota.id);
+          return (
+            <li key={nota.id} className="aposta" aria-label={`Nota #${nota.id}`}>
+              <strong>
+                #{nota.id}: R$ {nota.valor} (de {nomeDe(nota.donoId)})
+              </strong>
+              {Object.keys(nota.creditos).length === 0 && <span>Sem crédito sobrando</span>}
+              {jogadores
+                .filter((j) => creditoDe(nota, j.id) > 0)
+                .map((j) => (
+                  <span key={j.id}>
+                    {j.nome}: R$ {creditoDe(nota, j.id)} de crédito
+                  </span>
+                ))}
+              {noPote.map((a) => (
+                <span key={a.jogadorId}>
+                  No pote: R$ {a.valor} ({nomeDe(a.jogadorId)})
+                </span>
+              ))}
+            </li>
+          );
+        })}
+      </ul>
+
+      <button type="button" className="principal" onClick={onVoltar}>
+        {mesa.notas.length ? 'Voltar ao cadastro (apaga as apostas)' : 'Voltar ao cadastro'}
+      </button>
+    </main>
+  );
+}

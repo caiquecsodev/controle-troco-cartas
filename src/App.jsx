@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { MAX_JOGADORES, MIN_JOGADORES, podeIniciar, validarNovoJogador } from './jogadores.js';
+import Mesa from './Mesa.jsx';
 
 export default function App() {
   const [jogadores, setJogadores] = useState([]);
@@ -24,21 +25,7 @@ export default function App() {
   }
 
   if (iniciada) {
-    return (
-      <main>
-        <h1>Mesa iniciada</h1>
-        <ul>
-          {jogadores.map((j) => (
-            <li key={j.id}>
-              <span>{j.nome}</span>
-            </li>
-          ))}
-        </ul>
-        <button type="button" className="principal" onClick={() => setIniciada(false)}>
-          Voltar ao cadastro
-        </button>
-      </main>
-    );
+    return <Mesa jogadores={jogadores} onVoltar={() => setIniciada(false)} />;
   }
 
   return (
