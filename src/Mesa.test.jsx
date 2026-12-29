@@ -53,3 +53,19 @@ test('fecha a rodada, atualiza saldos e devolve a nota toda do vencedor', () => 
   expect(screen.getByText('Pote: R$ 0')).toBeTruthy();
   expect(screen.getByText('Nenhuma nota ainda.')).toBeTruthy();
 });
+
+test('lista a rodada, desfaz e anula as apostas', () => {
+  render(<Mesa jogadores={jogadores} />);
+  clicar('Ana', 'Nota de 20');
+  clicar('Bia', 'Nota de 2');
+  fireEvent.click(screen.getByRole('button', { name: 'Ana venceu' }));
+  expect(linha('Rodada 1').getByText('Rodada 1: Ana venceu R$ 4')).toBeTruthy();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Desfazer última rodada' }));
+  expect(screen.getByText('Pote: R$ 4')).toBeTruthy();
+  expect(linha('Saldo de Ana').getByText('R$ 0')).toBeTruthy();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Anular apostas da rodada' }));
+  expect(screen.getByText('Pote: R$ 0')).toBeTruthy();
+  expect(screen.getByText('Nenhuma nota ainda.')).toBeTruthy();
+});

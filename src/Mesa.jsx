@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { VALOR_APOSTA, VALORES_NOTA } from './domain/constantes.js';
+import { anularApostas, desfazerRodada } from './domain/desfazer.js';
 import {
   apostarComCredito,
   apostarComNota,
@@ -57,6 +58,12 @@ export default function Mesa({ jogadores, mesaInicial, onVoltar }) {
         })}
       </ul>
 
+      {mesa.apostas.length > 0 && (
+        <button type="button" onClick={() => setMesa(anularApostas(mesa))}>
+          Anular apostas da rodada
+        </button>
+      )}
+
       {mesa.apostas.length >= 2 && (
         <section aria-label="Vencedor">
           <h2>Quem venceu?</h2>
@@ -111,6 +118,31 @@ export default function Mesa({ jogadores, mesaInicial, onVoltar }) {
           );
         })}
       </ul>
+
+      <h2>Rodadas</h2>
+      {mesa.rodadas.length === 0 && <p>Nenhuma rodada fechada.</p>}
+      <ul>
+        {[...mesa.rodadas].reverse().map((r) => (
+          <li key={r.numero} className="aposta" aria-label={`Rodada ${r.numero}`}>
+            <strong>
+              Rodada {r.numero}: {nomeDe(r.vencedorId)} venceu R$ {r.pote}
+            </strong>
+            <span>Apostaram: {r.participantes.map(nomeDe).join(', ')}</span>
+            {r.levadas.length > 0 && (
+              <span>Pegou: {r.levadas.map((n) => `#${n.notaId} (R$ ${n.valor})`).join(', ')}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {mesa.rodadas.length > 0 && (
+        <button
+          type="button"
+          disabled={mesa.apostas.length > 0}
+          onClick={() => setMesa(desfazerRodada(mesa))}
+        >
+          Desfazer última rodada
+        </button>
+      )}
 
       <button type="button" className="principal" onClick={onVoltar}>
         {mesa.notas.length || mesa.rodadas.length ? 'Voltar ao cadastro (apaga a mesa)' : 'Voltar ao cadastro'}

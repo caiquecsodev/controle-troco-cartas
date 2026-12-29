@@ -32,6 +32,13 @@ export function fecharRodada(mesa, vencedorId) {
     participantes: mesa.apostas.map((a) => a.jogadorId),
     pote,
     levadas,
+    // Estado para desfazer a rodada.
+    antes: {
+      notas: mesa.notas,
+      apostas: mesa.apostas,
+      saldos: mesa.saldos,
+      proximaNotaId: mesa.proximaNotaId,
+    },
   }
 
   return { ...mesa, notas, apostas: [], saldos, rodadas: [...mesa.rodadas, rodada] }

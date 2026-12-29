@@ -4,10 +4,10 @@
 // mesa = {
 //   jogadores: [jogadorId],
 //   notas:   [{ id, valor, donoId, creditos: { [jogadorId]: valor } }],
-//   apostas: [{ jogadorId, notaId, valor }],   // rodada em andamento (o pote)
+//   apostas: [{ jogadorId, notaId, valor, nova? }], // rodada em andamento (o pote)
 //   proximaNotaId: number,
 //   saldos:  { [jogadorId]: valor },           // só rodadas fechadas
-//   rodadas: [{ numero, vencedorId, participantes, pote, levadas }],
+//   rodadas: [{ numero, vencedorId, participantes, pote, levadas, antes }],
 // }
 //
 // Invariante: créditos da nota + apostas em andamento dela = valor da nota.
@@ -50,7 +50,7 @@ export function apostarComNota(mesa, jogadorId, valor) {
   return {
     ...mesa,
     notas: [...mesa.notas, nota],
-    apostas: [...mesa.apostas, { jogadorId, notaId: nota.id, valor: VALOR_APOSTA }],
+    apostas: [...mesa.apostas, { jogadorId, notaId: nota.id, valor: VALOR_APOSTA, nova: true }],
     proximaNotaId: nota.id + 1,
   }
 }
