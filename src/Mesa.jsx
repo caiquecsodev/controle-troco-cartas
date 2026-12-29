@@ -8,6 +8,9 @@ import {
   notasParaApostar,
   valorDoPote,
 } from './domain/mesa.js';
+import { fecharRodada } from './domain/rodada.js';
+
+const formatarSaldo = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}R$ ${Math.abs(v)}`;
 
 export default function Mesa({ jogadores, mesaInicial, onVoltar }) {
   const [mesa, setMesa] = useState(() => mesaInicial ?? criarMesa(jogadores.map((j) => j.id)));
@@ -54,6 +57,33 @@ export default function Mesa({ jogadores, mesaInicial, onVoltar }) {
         })}
       </ul>
 
+      {mesa.apostas.length >= 2 && (
+        <section aria-label="Vencedor">
+          <h2>Quem venceu?</h2>
+          <div className="opcoes">
+            {mesa.apostas.map(({ jogadorId }) => (
+              <button
+                key={jogadorId}
+                type="button"
+                onClick={() => setMesa(fecharRodada(mesa, jogadorId))}
+              >
+                {nomeDe(jogadorId)} venceu
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <h2>Saldos</h2>
+      <ul>
+        {jogadores.map(({ id, nome }) => (
+          <li key={id} aria-label={`Saldo de ${nome}`}>
+            <span>{nome}</span>
+            <strong>{formatarSaldo(mesa.saldos[id])}</strong>
+          </li>
+        ))}
+      </ul>
+
       <h2>Notas na mesa</h2>
       {mesa.notas.length === 0 && <p>Nenhuma nota ainda.</p>}
       <ul>
@@ -83,7 +113,7 @@ export default function Mesa({ jogadores, mesaInicial, onVoltar }) {
       </ul>
 
       <button type="button" className="principal" onClick={onVoltar}>
-        {mesa.notas.length ? 'Voltar ao cadastro (apaga as apostas)' : 'Voltar ao cadastro'}
+        {mesa.notas.length || mesa.rodadas.length ? 'Voltar ao cadastro (apaga a mesa)' : 'Voltar ao cadastro'}
       </button>
     </main>
   );

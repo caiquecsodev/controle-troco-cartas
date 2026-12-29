@@ -6,6 +6,8 @@
 //   notas:   [{ id, valor, donoId, creditos: { [jogadorId]: valor } }],
 //   apostas: [{ jogadorId, notaId, valor }],   // rodada em andamento (o pote)
 //   proximaNotaId: number,
+//   saldos:  { [jogadorId]: valor },           // só rodadas fechadas
+//   rodadas: [{ numero, vencedorId, participantes, pote, levadas }],
 // }
 //
 // Invariante: créditos da nota + apostas em andamento dela = valor da nota.
@@ -20,7 +22,14 @@ export class ErroAposta extends Error {
 }
 
 export function criarMesa(jogadores) {
-  return { jogadores: [...jogadores], notas: [], apostas: [], proximaNotaId: 1 }
+  return {
+    jogadores: [...jogadores],
+    notas: [],
+    apostas: [],
+    proximaNotaId: 1,
+    saldos: Object.fromEntries(jogadores.map((id) => [id, 0])),
+    rodadas: [],
+  }
 }
 
 // A nota só entra na mesa no momento em que é apostada.
