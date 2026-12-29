@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Acerto from './Acerto.jsx';
 import { VALOR_APOSTA, VALORES_NOTA } from './domain/constantes.js';
 import { anularApostas, desfazerRodada } from './domain/desfazer.js';
 import {
@@ -15,7 +16,12 @@ const formatarSaldo = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}R$ ${Math.abs(v
 
 export default function Mesa({ jogadores, mesaInicial, onVoltar }) {
   const [mesa, setMesa] = useState(() => mesaInicial ?? criarMesa(jogadores.map((j) => j.id)));
+  const [encerrando, setEncerrando] = useState(false);
   const nomeDe = (id) => jogadores.find((j) => j.id === id).nome;
+
+  if (encerrando) {
+    return <Acerto mesa={mesa} nomeDe={nomeDe} onVoltar={() => setEncerrando(false)} />;
+  }
 
   return (
     <main>
@@ -141,6 +147,12 @@ export default function Mesa({ jogadores, mesaInicial, onVoltar }) {
           onClick={() => setMesa(desfazerRodada(mesa))}
         >
           Desfazer última rodada
+        </button>
+      )}
+
+      {mesa.rodadas.length > 0 && (
+        <button type="button" disabled={mesa.apostas.length > 0} onClick={() => setEncerrando(true)}>
+          Encerrar mesa
         </button>
       )}
 

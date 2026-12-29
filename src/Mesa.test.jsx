@@ -69,3 +69,16 @@ test('lista a rodada, desfaz e anula as apostas', () => {
   expect(screen.getByText('Pote: R$ 0')).toBeTruthy();
   expect(screen.getByText('Nenhuma nota ainda.')).toBeTruthy();
 });
+
+test('encerra a mesa mostrando quem pega cada nota e quem paga', () => {
+  render(<Mesa jogadores={jogadores} />);
+  clicar('Ana', 'Nota de 20');
+  clicar('Bia', 'Nota de 2');
+  fireEvent.click(screen.getByRole('button', { name: 'Bia venceu' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Encerrar mesa' }));
+
+  expect(screen.getByText('Ana pega a nota #1 (R$ 20)')).toBeTruthy();
+  expect(screen.getByText('Ana paga R$ 2 a Bia')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Voltar ao jogo' }));
+  expect(screen.getByRole('button', { name: 'Encerrar mesa' })).toBeTruthy();
+});
