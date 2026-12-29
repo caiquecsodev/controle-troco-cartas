@@ -3,7 +3,10 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 import App from './App.jsx';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 function adicionar(nome) {
   fireEvent.change(screen.getByLabelText('Nome do jogador'), { target: { value: nome } });
@@ -40,4 +43,39 @@ test('recusa nome vazio ou repetido', () => {
   adicionar(' ana ');
   expect(screen.getByRole('alert').textContent).toMatch('Já existe');
   expect(screen.getAllByRole('listitem')).toHaveLength(1);
+});
+
+test('mantém jogadores, mesa e apostas depois de recarregar', () => {
+  render(<App />);
+  adicionar('Ana');
+  adicionar('Bia');
+  fireEvent.click(iniciar());
+  fireEvent.click(screen.getAllByRole('button', { name: 'Nota de 20' })[0]);
+
+  cleanup();
+  render(<App />);
+  expect(screen.getByText('Pote: R$ 2')).toBeTruthy();
+  expect(screen.getByText('#1: R$ 20 (de Ana)')).toBeTruthy();
+});
+
+test('só apaga a mesa em uso depois de confirmar', () => {
+  render(<App />);
+  adicionar('Ana');
+  adicionar('Bia');
+  fireEvent.click(iniciar());
+  fireEvent.click(screen.getAllByRole('button', { name: 'Nota de 20' })[0]);
+  const voltar = () => fireEvent.click(screen.getByRole('button', { name: /Voltar ao cadastro/ }));
+
+  window.confirm = () => false;
+  voltar();
+  expect(screen.getByText('Pote: R$ 2')).toBeTruthy();
+  window.confirm = () => true;
+  voltar();
+  expect(iniciar().disabled).toBe(false);
+});
+
+test('ignora dados salvos inválidos', () => {
+  localStorage.setItem('controle-troco:v1', '{quebrado');
+  render(<App />);
+  expect(iniciar().disabled).toBe(true);
 });

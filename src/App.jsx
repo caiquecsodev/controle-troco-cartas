@@ -1,21 +1,31 @@
-import { useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { carregar, salvar } from './armazenamento.js';
+import { criarMesa } from './domain/mesa.js';
 import { MAX_JOGADORES, MIN_JOGADORES, podeIniciar, validarNovoJogador } from './jogadores.js';
 import Mesa from './Mesa.jsx';
 
 export default function App() {
-  const [jogadores, setJogadores] = useState([]);
+  const [inicial] = useState(carregar);
+  const [jogadores, setJogadores] = useState(inicial.jogadores);
+  const [mesa, setMesa] = useState(inicial.mesa);
   const [nome, setNome] = useState('');
   const [erro, setErro] = useState(null);
-  const [iniciada, setIniciada] = useState(false);
-  const proximoId = useRef(1);
   const cheia = jogadores.length >= MAX_JOGADORES;
+
+  useEffect(() => salvar({ jogadores, mesa }), [jogadores, mesa]);
+
+  function voltarAoCadastro() {
+    const emUso = mesa.notas.length > 0 || mesa.rodadas.length > 0;
+    if (emUso && !window.confirm('Apagar a mesa? Saldos, notas e rodadas serão perdidos.')) return;
+    setMesa(null);
+  }
 
   function adicionar(evento) {
     evento.preventDefault();
     const mensagem = validarNovoJogador(jogadores, nome);
     setErro(mensagem);
     if (mensagem) return;
-    setJogadores([...jogadores, { id: proximoId.current++, nome: nome.trim() }]);
+    setJogadores([...jogadores, { id: Math.max(0, ...jogadores.map((j) => j.id)) + 1, nome: nome.trim() }]);
     setNome('');
   }
 
@@ -24,8 +34,10 @@ export default function App() {
     setErro(null);
   }
 
-  if (iniciada) {
-    return <Mesa jogadores={jogadores} onVoltar={() => setIniciada(false)} />;
+  if (mesa) {
+    return (
+      <Mesa jogadores={jogadores} mesaInicial={mesa} onMudar={setMesa} onVoltar={voltarAoCadastro} />
+    );
   }
 
   return (
@@ -67,7 +79,7 @@ export default function App() {
         type="button"
         className="principal"
         disabled={!podeIniciar(jogadores)}
-        onClick={() => setIniciada(true)}
+        onClick={() => setMesa(criarMesa(jogadores.map((j) => j.id)))}
       >
         Iniciar mesa
       </button>

@@ -53,3 +53,7 @@ h2 { font-size: 1.125rem; }
 .opcoes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
 main > button { width: 100%; margin-top: 0.5rem; }
+
+.notas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; width: 100%; }
+
+main > .perigo { margin-top: 1.5rem; color: #b91c1c; border-color: #b91c1c; }

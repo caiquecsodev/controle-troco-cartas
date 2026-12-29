@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Acerto from './Acerto.jsx';
 import { VALOR_APOSTA, VALORES_NOTA } from './domain/constantes.js';
 import { anularApostas, desfazerRodada } from './domain/desfazer.js';
@@ -14,8 +14,9 @@ import { fecharRodada } from './domain/rodada.js';
 
 const formatarSaldo = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}R$ ${Math.abs(v)}`;
 
-export default function Mesa({ jogadores, mesaInicial, onVoltar }) {
+export default function Mesa({ jogadores, mesaInicial, onMudar, onVoltar }) {
   const [mesa, setMesa] = useState(() => mesaInicial ?? criarMesa(jogadores.map((j) => j.id)));
+  useEffect(() => onMudar?.(mesa), [mesa, onMudar]);
   const [encerrando, setEncerrando] = useState(false);
   const nomeDe = (id) => jogadores.find((j) => j.id === id).nome;
 
@@ -29,6 +30,7 @@ export default function Mesa({ jogadores, mesaInicial, onVoltar }) {
       <p>Pote: R$ {valorDoPote(mesa)}</p>
 
       <h2>Apostas de R$ {VALOR_APOSTA}</h2>
+      <p>Toque na nota que cada um usou.</p>
       <ul>
         {jogadores.map(({ id, nome }) => {
           const aposta = mesa.apostas.find((a) => a.jogadorId === id);
@@ -36,18 +38,23 @@ export default function Mesa({ jogadores, mesaInicial, onVoltar }) {
             <li key={id} className="aposta" aria-label={`Aposta de ${nome}`}>
               <strong>{nome}</strong>
               {aposta ? (
-                <span>apostou pela nota #{aposta.notaId}</span>
+                <span>
+                  {aposta.nova ? 'apostou com nota' : 'apostou com crédito'} #{aposta.notaId}
+                </span>
               ) : (
                 <div className="opcoes">
-                  {VALORES_NOTA.map((valor) => (
-                    <button
-                      key={valor}
-                      type="button"
-                      onClick={() => setMesa(apostarComNota(mesa, id, valor))}
-                    >
-                      Nota de {valor}
-                    </button>
-                  ))}
+                  <div className="notas">
+                    {VALORES_NOTA.map((valor) => (
+                      <button
+                        key={valor}
+                        type="button"
+                        aria-label={`Nota de ${valor}`}
+                        onClick={() => setMesa(apostarComNota(mesa, id, valor))}
+                      >
+                        {valor}
+                      </button>
+                    ))}
+                  </div>
                   {notasParaApostar(mesa, id).map((nota) => (
                     <button
                       key={`credito-${nota.id}`}
@@ -151,12 +158,17 @@ export default function Mesa({ jogadores, mesaInicial, onVoltar }) {
       )}
 
       {mesa.rodadas.length > 0 && (
-        <button type="button" disabled={mesa.apostas.length > 0} onClick={() => setEncerrando(true)}>
+        <button
+          type="button"
+          className="principal"
+          disabled={mesa.apostas.length > 0}
+          onClick={() => setEncerrando(true)}
+        >
           Encerrar mesa
         </button>
       )}
 
-      <button type="button" className="principal" onClick={onVoltar}>
+      <button type="button" className="perigo" onClick={onVoltar}>
         {mesa.notas.length || mesa.rodadas.length ? 'Voltar ao cadastro (apaga a mesa)' : 'Voltar ao cadastro'}
       </button>
     </main>
