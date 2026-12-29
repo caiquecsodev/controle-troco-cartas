@@ -10,7 +10,6 @@
 //
 // Invariante: créditos da nota + apostas em andamento dela = valor da nota.
 import { VALOR_APOSTA, VALORES_NOTA } from './constantes.js'
-import { creditoCobreAposta } from './sobra.js'
 
 export class ErroAposta extends Error {
   constructor(codigo, mensagem) {
@@ -66,6 +65,12 @@ export function apostarComCredito(mesa, jogadorId, notaId) {
     notas: mesa.notas.map((n) => (n.id === notaId ? { ...n, creditos } : n)),
     apostas: [...mesa.apostas, { jogadorId, notaId, valor: VALOR_APOSTA }],
   }
+}
+
+// A aposta sai de uma única nota: sobra menor que R$ 2 não se junta à de outra.
+// Ela continua como crédito e a pessoa aposta com outro dinheiro.
+function creditoCobreAposta(credito) {
+  return credito >= VALOR_APOSTA
 }
 
 export function creditoDe(nota, jogadorId) {
