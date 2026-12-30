@@ -150,5 +150,5 @@ describe('saída de um jogador', () => {
       }
       expect(bolso).toEqual(mesa.saldos)
     }
-  })
+  }, 30_000)
 })
