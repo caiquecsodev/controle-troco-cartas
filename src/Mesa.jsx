@@ -53,6 +53,8 @@ export default function Mesa({ jogadores, mesaInicial, onMudar, onVoltar }) {
         <button
           key={valor}
           type="button"
+          className="cedula"
+          data-valor={valor}
           aria-label={`Nota de ${valor}`}
           onClick={() => setMesa(apostarComNota(semEscolha(id), id, valor))}
         >
@@ -136,6 +138,8 @@ export default function Mesa({ jogadores, mesaInicial, onMudar, onVoltar }) {
                         <button
                           key={nota.id}
                           type="button"
+                          className="cedula"
+                          data-valor={nota.valor}
                           onClick={() => setMesa(apostarComCredito(semEscolha(id), id, nota.id))}
                         >
                           Usar {rotulo(nota, mesa.notas)} (R$ {creditoDe(nota, id)})
@@ -171,7 +175,7 @@ export default function Mesa({ jogadores, mesaInicial, onMudar, onVoltar }) {
                 <strong className="saldo">{texto}</strong>
               </div>
               {dele.map((nota) => (
-                <span key={nota.id}>
+                <span key={nota.id} className="cedula" data-valor={nota.valor}>
                   R$ {creditoDe(nota, id)} na{' '}
                   {nota.donoId === id
                     ? rotulo(nota, fechadas).replace(`nota de ${nota.valor} de ${nome}`, `própria nota de ${nota.valor}`)

@@ -1,35 +1,67 @@
+/* Tema de mesa de cartas: feltro verde, cartões creme e detalhe dourado. */
+:root {
+  --feltro: #0f4a32;
+  --feltro-escuro: #0a3524;
+  --creme: #fdf9ef;
+  --tinta: #1c1917;
+  --claro: #f7f3e8;
+  --ouro: #f2c14e;
+  --ganho: #14662f;
+  --perda: #a11616;
+  color-scheme: light;
+}
+
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
+  min-height: 100vh;
   font-family: system-ui, sans-serif;
-  background: #f4f4f5;
-  color: #18181b;
+  line-height: 1.4;
+  background: var(--feltro) radial-gradient(ellipse at top, #176443, var(--feltro) 60%, var(--feltro-escuro));
+  color: var(--claro);
 }
 
 main { max-width: 30rem; margin: 0 auto; padding: 1rem; }
 
-h1 { font-size: 1.5rem; }
+h1, h2 { color: var(--ouro); }
 
-label { display: block; margin-bottom: 0.25rem; }
+h1 { font-size: 1.625rem; margin: 0.5rem 0 1rem; }
+
+h2 { font-size: 1.25rem; margin: 1.25rem 0 0.75rem; }
+
+label { display: block; margin-bottom: 0.25rem; font-weight: 600; }
 
 .linha { display: flex; gap: 0.5rem; }
 
 input, button {
   font: inherit; /* 16px evita zoom automático no iOS */
+  min-width: 2.75rem;
   min-height: 2.75rem;
-  border-radius: 0.5rem;
-  border: 1px solid #a1a1aa;
-  padding: 0 0.75rem;
+  border-radius: 0.625rem;
+  border: 1px solid #8a8272;
+  padding: 0.375rem 0.75rem;
+  background: var(--creme);
+  color: var(--tinta);
 }
 
-input { flex: 1; min-width: 0; background: #fff; color: inherit; }
+input { flex: 1; min-width: 0; }
 
-button { background: #fff; color: inherit; cursor: pointer; }
+button { cursor: pointer; font-weight: 600; overflow-wrap: anywhere; }
 
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-[role='alert'] { color: #b91c1c; }
+:focus-visible { outline: 3px solid var(--ouro); outline-offset: 2px; }
+
+li :focus-visible { outline-color: var(--feltro); }
+
+[role='alert'] {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.625rem;
+  background: #fde8e8;
+  color: var(--perda);
+  font-weight: 600;
+}
 
 ul { list-style: none; padding: 0; }
 
@@ -38,50 +70,109 @@ li {
   justify-content: space-between;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid #e4e4e7;
+  margin-bottom: 0.625rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--creme);
+  color: var(--tinta);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
 }
 
-li span { overflow-wrap: anywhere; }
+li span, li strong, p { min-width: 0; overflow-wrap: anywhere; }
 
-.principal { width: 100%; background: #15803d; border-color: #15803d; color: #fff; }
+/* Ação principal */
+.principal {
+  width: 100%;
+  min-height: 3.25rem;
+  background: var(--ouro);
+  border: 0;
+  border-bottom: 4px solid #a87b14;
+  color: #2b2000;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
 
-h2 { font-size: 1.125rem; }
+main > button { width: 100%; margin-top: 0.625rem; }
 
-.aposta { flex-direction: column; align-items: stretch; }
-
-.opcoes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-
-main > button { width: 100%; margin-top: 0.5rem; }
-
-.notas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; width: 100%; }
-
-main > .perigo { margin-top: 1.5rem; color: #b91c1c; border-color: #b91c1c; }
-
-.jogadores li { flex-direction: column; align-items: stretch; gap: 0.125rem; margin-bottom: 0.5rem; padding: 0.5rem 0.75rem; border: 2px solid #d4d4d8; border-radius: 0.5rem; background: #fff; }
-
-.jogadores .saldo { font-size: 1.375rem; white-space: nowrap; }
-
-.jogadores .ganha { border-color: #15803d; }
-
-.jogadores .ganha .saldo { color: #166534; }
-
-.jogadores .perde { border-style: dashed; border-color: #b91c1c; }
-
-.jogadores .perde .saldo { color: #991b1b; }
-
-.historico { list-style: none; padding: 0; }
-
-.historico li { padding: 0.25rem 0; }
-
-.vencedores { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
-
-.vencedores button { min-height: 3.25rem; overflow-wrap: anywhere; }
-
-.linha-jogador { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
-
-summary { min-height: 2.75rem; line-height: 2.75rem; cursor: pointer; }
+main > .perigo { margin-top: 1.5rem; color: var(--perda); border: 2px solid var(--perda); }
 
 section > button { width: 100%; }
 
+/* Rodada */
+.aposta { flex-direction: column; align-items: stretch; }
+
+.linha-jogador { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+
+.notas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.375rem; width: 100%; }
+
+.vencedores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem; }
+
+.vencedores button { min-height: 4rem; padding: 0.5rem; }
+
+.opcoes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
 details .opcoes { margin-top: 0.5rem; }
+
+details .opcoes button { max-width: 100%; }
+
+summary { min-height: 2.75rem; line-height: 1.4; padding: 0.675rem 0; cursor: pointer; font-weight: 600; }
+
+/* Cédulas: uma cor por valor, sempre com o número escrito. */
+.cedula {
+  --fundo: #e7e5e4;
+  --borda: #57534e;
+  background: var(--fundo);
+  color: var(--tinta);
+  border: 2px solid var(--borda);
+  border-radius: 0.375rem;
+  /* moldura interna, como numa cédula */
+  outline: 1px dashed var(--borda);
+  outline-offset: -5px;
+}
+
+.cedula[data-valor='2'] { --fundo: #cfe3fb; --borda: #1d4f91; }
+.cedula[data-valor='5'] { --fundo: #e6d8f7; --borda: #5b2a86; }
+.cedula[data-valor='10'] { --fundo: #fbd3d3; --borda: #9b1c1c; }
+.cedula[data-valor='20'] { --fundo: #fdeb9e; --borda: #7a5a00; }
+.cedula[data-valor='50'] { --fundo: #fbd0a0; --borda: #8a3b00; }
+
+.opcoes .cedula { padding: 0.5rem 0.75rem; }
+
+.notas .cedula { min-height: 3rem; padding: 0; font-size: 1.25rem; font-weight: 800; }
+
+.cedula:focus-visible { outline: 3px solid var(--feltro); outline-offset: 2px; }
+
+/* Cartões dos jogadores */
+.jogadores li { flex-direction: column; align-items: stretch; gap: 0.375rem; border: 2px solid transparent; }
+
+.jogadores .linha-jogador strong:first-child { font-size: 1.1875rem; }
+
+.jogadores .saldo { flex-shrink: 0; font-size: 1.5rem; white-space: nowrap; }
+
+.jogadores .cedula { padding: 0.5rem 0.75rem; font-weight: 600; }
+
+.jogadores small { color: #57534e; }
+
+.jogadores .ganha { border-color: var(--ganho); }
+
+.jogadores .ganha .saldo { color: var(--ganho); }
+
+.jogadores .perde { border-style: dashed; border-color: var(--perda); }
+
+.jogadores .perde .saldo { color: var(--perda); }
+
+/* Histórico compacto */
+.historico { list-style: none; display: flex; flex-wrap: wrap; gap: 0.375rem; padding: 0; }
+
+.historico li {
+  margin: 0;
+  padding: 0.125rem 0.625rem;
+  border-radius: 1rem;
+  background: rgb(0 0 0 / 0.3);
+  color: var(--claro);
+  box-shadow: none;
+  font-size: 0.875rem;
+}
+
+/* Botões ao lado de um nome não encolhem: o nome é que quebra linha. */
+li > button, .linha-jogador > button { flex-shrink: 0; overflow-wrap: normal; }

@@ -11,7 +11,7 @@ export default function Acerto({ mesa, nomeDe, onVoltar }) {
       {notas.length === 0 && <p>Não sobrou nota na mesa.</p>}
       <ul>
         {notas.map((n) => (
-          <li key={n.notaId}>
+          <li key={n.notaId} className="cedula" data-valor={mesa.notas.find((m) => m.id === n.notaId).valor}>
             <span>
               {nomeDe(n.jogadorId)} pega a{' '}
               {rotuloDaNota(mesa.notas.find((m) => m.id === n.notaId), mesa.notas, nomeDe)}
