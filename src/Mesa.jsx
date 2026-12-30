@@ -143,7 +143,7 @@ export default function Mesa({ jogadores, mesaInicial, onMudar, onVoltar }) {
         )}
 
         <details>
-          <summary>Trocar nota ou tirar alguém</summary>
+          <summary>Trocar nota ou tirar alguém da rodada</summary>
           <ul>
             {presentes.map(({ id, nome }) => (
               <li key={id} className="aposta" aria-label={`Aposta de ${nome}`}>
