@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import Acerto from './Acerto.jsx';
+import Saida from './Saida.jsx';
 import { desfazerUltima, montarRodada, semNota } from './domain/automatico.js';
 import { VALORES_NOTA } from './domain/constantes.js';
-import { anularApostas } from './domain/desfazer.js';
+import { anularApostas, desfazerSaida, saidaPorDesfazer } from './domain/desfazer.js';
 import {
   apostarComCredito,
   apostarComNota,
@@ -12,23 +13,43 @@ import {
   valorDoPote,
 } from './domain/mesa.js';
 import { fecharRodada } from './domain/rodada.js';
-import { rotuloDaNota } from './rotulos.js';
+import { sairDaMesa } from './domain/saida.js';
+import { rotuloDaNota, situacao } from './rotulos.js';
 
-const situacao = (v) =>
-  v > 0
-    ? { classe: 'ganha', texto: `▲ +R$ ${v}` }
-    : v < 0
-      ? { classe: 'perde', texto: `▼ −R$ ${-v}` }
-      : { classe: '', texto: 'R$ 0' };
+// Rodadas e saídas na ordem em que aconteceram.
+function linhaDoTempo(rodadas, saidas) {
+  const saidasApos = (n) => saidas.filter((s) => s.depoisDaRodada === n).map((saida) => ({ saida }));
+  return [...saidasApos(0), ...rodadas.flatMap((rodada) => [{ rodada }, ...saidasApos(rodada.numero)])];
+}
 
 export default function Mesa({ jogadores, mesaInicial, onMudar, onVoltar }) {
   const [mesa, setMesa] = useState(() => mesaInicial ?? criarMesa(jogadores.map((j) => j.id)));
   useEffect(() => onMudar?.(mesa), [mesa, onMudar]);
   const [encerrando, setEncerrando] = useState(false);
+  const [saindo, setSaindo] = useState(null);
   const nomeDe = (id) => jogadores.find((j) => j.id === id).nome;
+  // Quem saiu continua em `jogadores` só para o nome no histórico.
+  const presentes = jogadores.filter((j) => mesa.jogadores.includes(j.id));
+  const saidas = mesa.saidas ?? [];
+  const saidaNoTopo = saidaPorDesfazer(mesa);
 
   if (encerrando) {
     return <Acerto mesa={mesa} nomeDe={nomeDe} onVoltar={() => setEncerrando(false)} />;
+  }
+
+  if (saindo !== null) {
+    return (
+      <Saida
+        mesa={mesa}
+        jogadorId={saindo}
+        nomeDe={nomeDe}
+        onConfirmar={() => {
+          setMesa(sairDaMesa(mesa, saindo));
+          setSaindo(null);
+        }}
+        onVoltar={() => setSaindo(null)}
+      />
+    );
   }
 
   const rodada = montarRodada(mesa);
@@ -101,7 +122,7 @@ export default function Mesa({ jogadores, mesaInicial, onMudar, onVoltar }) {
           <>
             <p>Quem venceu?</p>
             <div className="vencedores">
-              {jogadores
+              {presentes
                 .filter((j) => rodada.apostas.some((a) => a.jogadorId === j.id))
                 .map((j) => (
                   <button
@@ -124,7 +145,7 @@ export default function Mesa({ jogadores, mesaInicial, onMudar, onVoltar }) {
         <details>
           <summary>Trocar nota ou tirar alguém</summary>
           <ul>
-            {jogadores.map(({ id, nome }) => (
+            {presentes.map(({ id, nome }) => (
               <li key={id} className="aposta" aria-label={`Aposta de ${nome}`}>
                 <span>
                   <strong>{nome}</strong>: {descricao(id)}
@@ -165,7 +186,7 @@ export default function Mesa({ jogadores, mesaInicial, onMudar, onVoltar }) {
       </section>
 
       <ul className="jogadores" aria-label="Jogadores">
-        {jogadores.map(({ id, nome }) => {
+        {presentes.map(({ id, nome }) => {
           const { classe, texto } = situacao(mesa.saldos[id]);
           const dele = fechadas.filter((n) => creditoDe(n, id) > 0);
           return (
@@ -188,23 +209,51 @@ export default function Mesa({ jogadores, mesaInicial, onMudar, onVoltar }) {
         })}
       </ul>
 
-      {mesa.rodadas.length > 0 && (
+      {(mesa.rodadas.length > 0 || saidas.length > 0) && (
         <section aria-label="Histórico">
           <h2>Histórico</h2>
           <ol className="historico">
-            {mesa.rodadas.map((r) => (
-              <li key={r.numero}>
-                Rodada {r.numero} — {nomeDe(r.vencedorId)}
-              </li>
-            ))}
+            {linhaDoTempo(mesa.rodadas, saidas).map(({ rodada: r, saida }) =>
+              r ? (
+                <li key={`rodada-${r.numero}`}>
+                  Rodada {r.numero} — {nomeDe(r.vencedorId)}
+                </li>
+              ) : (
+                <li key={`saida-${saida.jogadorId}`}>
+                  {nomeDe(saida.jogadorId)} saiu — {situacao(mesa.saldos[saida.jogadorId]).texto}
+                </li>
+              ),
+            )}
           </ol>
         </section>
       )}
 
-      {mesa.rodadas.length > 0 && (
+      <details>
+        <summary>Alguém vai embora</summary>
+        <div className="opcoes">
+          {presentes.map(({ id, nome }) => (
+            <button
+              key={id}
+              type="button"
+              disabled={escolhidos}
+              onClick={() => (presentes.length > 2 ? setSaindo(id) : setEncerrando(true))}
+            >
+              {nome} vai embora
+            </button>
+          ))}
+        </div>
+        {presentes.length === 2 && <p>Com 2 jogadores, a saída encerra a mesa.</p>}
+        {escolhidos && <p>Para alguém sair, toque em “Limpar rodada”.</p>}
+      </details>
+
+      {(mesa.rodadas.length > 0 || saidaNoTopo) && (
         <>
-          <button type="button" disabled={escolhidos} onClick={() => setMesa(desfazerUltima(mesa))}>
-            Desfazer última rodada
+          <button
+            type="button"
+            disabled={escolhidos}
+            onClick={() => setMesa(saidaNoTopo ? desfazerSaida(mesa) : desfazerUltima(mesa))}
+          >
+            {saidaNoTopo ? `Desfazer saída de ${nomeDe(saidaNoTopo.jogadorId)}` : 'Desfazer última rodada'}
           </button>
           <button type="button" disabled={escolhidos} onClick={() => setEncerrando(true)}>
             Encerrar mesa

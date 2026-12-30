@@ -104,3 +104,58 @@ test('desfaz a rodada e encerra a mesa', () => {
   tocar('Voltar ao jogo');
   expect(screen.getByRole('button', { name: 'Encerrar mesa' })).toBeTruthy();
 });
+
+const tres = [...jogadores, { id: 3, nome: 'Caio' }];
+const rodadaDeTres = () => {
+  render(<Mesa jogadores={tres} />);
+  por('Ana', 20);
+  por('Bia', 10);
+  por('Caio', 2);
+  tocar('Caio venceu');
+};
+
+test('mostra o acerto da saída, tira o jogador e permite desfazer', () => {
+  rodadaDeTres();
+  tocar('Ana vai embora');
+  expect(screen.getByText('Ana pega a nota de 20 de Ana')).toBeTruthy();
+  expect(screen.getByText('Ana paga R$ 2 a Caio')).toBeTruthy();
+  tocar('Pago, Ana saiu');
+
+  expect(screen.queryByRole('listitem', { name: 'Ana' })).toBeNull();
+  expect(screen.queryByRole('listitem', { name: 'Aposta de Ana' })).toBeNull();
+  expect(screen.getByText('Ana saiu — ▼ −R$ 2')).toBeTruthy();
+
+  tocar('Desfazer saída de Ana');
+  expect(tem('Ana')).toContain('R$ 18 na própria nota de 20');
+  expect(screen.getByRole('button', { name: 'Desfazer última rodada' })).toBeTruthy();
+});
+
+test('cancelar a saída não muda a mesa; rodada em andamento bloqueia', () => {
+  rodadaDeTres();
+  tocar('Bia vai embora');
+  tocar('Cancelar');
+  expect(tem('Bia')).toContain('R$ 8 na própria nota de 10');
+  trocar('Ana', 'Nota de 5');
+  expect(screen.getByRole('button', { name: 'Bia vai embora' }).disabled).toBe(true);
+});
+
+test('com 2 jogadores, a saída abre o acerto final', () => {
+  primeiraRodada();
+  tocar('Ana vai embora');
+  expect(screen.getByRole('heading', { name: 'Acerto final' })).toBeTruthy();
+});
+
+test('abre mesa salva antes da saída existir', () => {
+  const mesaInicial = {
+    jogadores: [1, 2, 3],
+    notas: [{ id: 1, valor: 10, donoId: 1, creditos: { 1: 6, 2: 4 } }],
+    apostas: [],
+    proximaNotaId: 2,
+    saldos: { 1: -4, 2: 4, 3: 0 },
+    rodadas: [],
+  };
+  render(<Mesa jogadores={tres} mesaInicial={mesaInicial} />);
+  tocar('Bia vai embora');
+  tocar('Pago, Bia saiu');
+  expect(screen.getByText('Bia saiu — ▲ +R$ 4')).toBeTruthy();
+});

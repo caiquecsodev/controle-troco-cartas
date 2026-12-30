@@ -4,3 +4,10 @@ export function rotuloDaNota(nota, notas, nomeDe) {
   const ordem = iguais.length > 1 ? ` (${iguais.findIndex((n) => n.id === nota.id) + 1}ª)` : '';
   return `nota de ${nota.valor} de ${nomeDe(nota.donoId)}${ordem}`;
 }
+
+export const situacao = (v) =>
+  v > 0
+    ? { classe: 'ganha', texto: `▲ +R$ ${v}` }
+    : v < 0
+      ? { classe: 'perde', texto: `▼ −R$ ${-v}` }
+      : { classe: '', texto: 'R$ 0' };

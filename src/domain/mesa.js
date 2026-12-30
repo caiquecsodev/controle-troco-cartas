@@ -6,7 +6,8 @@
 //   notas:   [{ id, valor, donoId, creditos: { [jogadorId]: valor } }],
 //   apostas: [{ jogadorId, notaId, valor, nova? }], // rodada em andamento (o pote)
 //   proximaNotaId: number,
-//   saldos:  { [jogadorId]: valor },           // só rodadas fechadas
+//   saldos:  { [jogadorId]: valor },           // só rodadas fechadas; inclui quem saiu
+//   saidas?: [{ jogadorId, depoisDaRodada, leva, transferencias, pegam, antes }],
 //   rodadas: [{ numero, vencedorId, participantes, pote, levadas, antes }],
 // }
 //

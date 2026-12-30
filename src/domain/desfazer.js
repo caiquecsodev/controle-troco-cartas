@@ -26,6 +26,22 @@ export function anularApostas(mesa, jogadorId) {
   }
 }
 
+// A saída que aconteceu depois da última rodada, se houver: é a próxima coisa a
+// desfazer. Mesas salvas antes da issue #11 não têm `saidas`.
+export function saidaPorDesfazer(mesa) {
+  const saida = mesa.saidas?.at(-1)
+  return saida?.depoisDaRodada === mesa.rodadas.length ? saida : null
+}
+
+export function desfazerSaida(mesa) {
+  if (mesa.apostas.length > 0) {
+    throw new ErroAposta('RODADA_EM_ANDAMENTO', 'Anule as apostas em andamento antes de desfazer.')
+  }
+  const saida = saidaPorDesfazer(mesa)
+  if (!saida) throw new ErroAposta('SEM_SAIDA', 'Não há saída para desfazer.')
+  return { ...mesa, ...saida.antes, saidas: mesa.saidas.slice(0, -1) }
+}
+
 // Volta ao momento anterior à escolha do vencedor, com as apostas ainda na mesa.
 export function desfazerRodada(mesa) {
   if (mesa.apostas.length > 0) {
@@ -33,6 +49,9 @@ export function desfazerRodada(mesa) {
   }
   if (mesa.rodadas.length === 0) {
     throw new ErroAposta('SEM_RODADAS', 'Não há rodada para desfazer.')
+  }
+  if (saidaPorDesfazer(mesa)) {
+    throw new ErroAposta('SAIDA_DEPOIS', 'Desfaça a saída antes de desfazer a rodada.')
   }
   const { antes } = mesa.rodadas.at(-1)
   return { ...mesa, ...antes, rodadas: mesa.rodadas.slice(0, -1) }
