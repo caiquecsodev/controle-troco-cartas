@@ -8,6 +8,7 @@ Site responsivo (funciona bem no celular) que controla o dinheiro de um jogo de 
 - Só existem notas de **2, 5, 10, 20 e 50**, então ninguém tem troco.
 - O vencedor leva o pote, mas parte do valor fica "presa" em notas de outras pessoas (ex.: nota de R$ 10 usada para apostar R$ 2 → sobram R$ 8 de crédito do dono da nota).
 - Com várias rodadas, os créditos se misturam nas notas e a contagem final vira bagunça.
+- Crédito menor que R$ 2 numa nota **não** se junta ao de outra: continua anotado para a pessoa, que aposta com outra nota (dinheiro dela) ou com outro crédito de pelo menos R$ 2.
 
 ## Conceitos
 - **Jogador:** nome + saldo.
