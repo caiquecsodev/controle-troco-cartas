@@ -55,7 +55,7 @@ test('mantém jogadores, mesa e apostas depois de recarregar', () => {
   cleanup();
   render(<App />);
   expect(screen.getByRole('heading', { name: /pote R\$ 2/ })).toBeTruthy();
-  expect(screen.getByRole('listitem', { name: 'nota de 20 de Ana' })).toBeTruthy();
+  expect(screen.getByRole('listitem', { name: 'Aposta de Ana' }).textContent).toContain('põe a nota de 20 de Ana');
 });
 
 test('só apaga a mesa em uso depois de confirmar', () => {

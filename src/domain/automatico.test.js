@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { desfazerUltima, dividas, montarRodada, notaPadrao, semNota } from './automatico.js'
+import { desfazerUltima, montarRodada, notaPadrao, semNota } from './automatico.js'
 import { anularApostas } from './desfazer.js'
 import { apostarComCredito, apostarComNota, criarMesa } from './mesa.js'
 import { fecharRodada } from './rodada.js'
@@ -70,17 +70,5 @@ describe('desfazerUltima', () => {
   it('limpar a rodada depois de desfazer volta ao começo', () => {
     const volta = desfazerUltima(primeiraFechada())
     expect(anularApostas(volta).notas).toEqual([])
-  })
-})
-
-describe('dividas', () => {
-  it('mostra o crédito em nota de outra pessoa e acompanha o desfazer', () => {
-    const mesa = primeiraFechada()
-    expect(dividas(mesa)).toEqual([
-      { de: 'ana', para: 'caio', valor: 2, nota: 20, quantidade: 1 },
-      { de: 'bia', para: 'caio', valor: 2, nota: 10, quantidade: 1 },
-    ])
-    const outra = fecharRodada(montarRodada(mesa), 'ana')
-    expect(dividas(desfazerUltima(outra))).toEqual(dividas(mesa))
   })
 })

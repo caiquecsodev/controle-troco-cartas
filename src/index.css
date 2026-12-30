@@ -58,15 +58,21 @@ main > button { width: 100%; margin-top: 0.5rem; }
 
 main > .perigo { margin-top: 1.5rem; color: #b91c1c; border-color: #b91c1c; }
 
-.saldos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0; }
+.jogadores li { flex-direction: column; align-items: stretch; gap: 0.125rem; margin-bottom: 0.5rem; padding: 0.5rem 0.75rem; border: 2px solid #d4d4d8; border-radius: 0.5rem; background: #fff; }
 
-.saldos li { flex-direction: column; gap: 0; border: 2px solid #d4d4d8; border-radius: 0.5rem; background: #fff; }
+.jogadores .saldo { font-size: 1.375rem; white-space: nowrap; }
 
-.saldos strong { font-size: 1.75rem; white-space: nowrap; }
+.jogadores .ganha { border-color: #15803d; }
 
-.saldos .ganha { border-color: #15803d; color: #166534; }
+.jogadores .ganha .saldo { color: #166534; }
 
-.saldos .perde { border-style: dashed; border-color: #b91c1c; color: #991b1b; }
+.jogadores .perde { border-style: dashed; border-color: #b91c1c; }
+
+.jogadores .perde .saldo { color: #991b1b; }
+
+.historico { list-style: none; padding: 0; }
+
+.historico li { padding: 0.25rem 0; }
 
 .vencedores { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 

@@ -1,5 +1,4 @@
-// Aposta automática e dívidas (issue #8). Não muda as regras de cálculo: só
-// escolhe a nota e lê os créditos.
+// Aposta automática (issue #8). Não muda as regras de cálculo: só escolhe a nota.
 //
 // As apostas automáticas não ficam gravadas na mesa: são montadas na hora de
 // fechar a rodada. A mesa guarda o que foi escolhido à mão em `apostas` e quem
@@ -44,24 +43,4 @@ export function desfazerUltima(mesa) {
   return creditos
     .filter((a) => padrao.apostas.find((p) => p.jogadorId === a.jogadorId)?.notaId !== a.notaId)
     .reduce((m, a) => apostarComCredito(m, a.jogadorId, a.notaId), limpa)
-}
-
-// Crédito que alguém tem em nota de outra pessoa.
-export function dividas(mesa) {
-  const lista = new Map()
-  for (const nota of mesa.notas) {
-    for (const credor of mesa.jogadores) {
-      const valor = nota.creditos[credor] ?? 0
-      if (valor === 0 || credor === nota.donoId) continue
-      const chave = [nota.donoId, credor, nota.valor].join()
-      const atual = lista.get(chave)
-      if (atual) {
-        atual.valor += valor
-        atual.quantidade += 1
-      } else {
-        lista.set(chave, { de: nota.donoId, para: credor, valor, nota: nota.valor, quantidade: 1 })
-      }
-    }
-  }
-  return [...lista.values()]
 }
